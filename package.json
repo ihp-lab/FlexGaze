@@ -1,0 +1,23 @@
+{
+  "name": "flexgaze-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit",
+    "build": "node -e \"require('node:fs').rmSync('build/site',{recursive:true,force:true})\" && tsc -p . && node scripts/assemble-site.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "link:local": "node scripts/link-local-flexgaze.mjs",
+    "unlink:local": "node scripts/link-local-flexgaze.mjs --remove"
+  },
+  "dependencies": {
+    "flexgaze": "1.0.0"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

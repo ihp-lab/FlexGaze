@@ -1,0 +1,1410 @@
+/* The live demo. Colors come from the page's palette variables, with fallbacks so the demo also stands on its own;
+ * marks drawn on the picture keep their colors in every theme.
+ *
+ * One grid, one scale:
+ *   controls    every button, option, field and slider is --demo-control tall (36 px; 44 px for touch), except the
+ *               28 px icon buttons in a block's first line; on narrow screens every option is 44 px tall
+ *   spacing     4 / 8 / 12 / 16 / 24 / 32 px (--demo-s1 .. --demo-s6); inside controls, fields and marks also the
+ *               finer steps of 2, 5, 6 and 10 px, and 0.4rem between a control's text and what sits beside it
+ *   type        15 px text, 14 px semibold labels and control text, 13 px notes, 12 px fine print, 10 px for the
+ *               map's scales and a head's number
+ *   edges       a label, its controls and its notes share one left edge; a control fills its column
+ *   notes       always a block under their control, never beside it; at most 62 characters a line */
+
+.demo {
+  --demo-surface: var(--color-surface, light-dark(#ffffff, #1c1b18));
+  --demo-ink: var(--color-ink, light-dark(#1d1c1a, #ece8e0));
+  --demo-ink-secondary: var(--color-ink-secondary, light-dark(#46433e, #c7c1b6));
+  --demo-ink-muted: var(--color-ink-muted, light-dark(#6f6b64, #9d978c));
+  --demo-rule: var(--color-rule, light-dark(#e3dfd7, #33302b));
+  --demo-rule-strong: var(--color-rule-strong, light-dark(#c9c3b8, #4a4640));
+  --demo-accent: var(--color-accent, light-dark(#a34819, #ef9a62));
+  --demo-on-accent: var(--demo-surface);
+  --demo-selected: var(--color-in-domain, light-dark(#edeae3, #3a372f));
+  --demo-focus: var(--color-focus, light-dark(#1f6feb, #79b8ff));
+  --demo-well: light-dark(#f3f1ec, #121110);
+  --demo-alert: light-dark(#a3271b, #ffa797);
+
+  --demo-control: 2.25rem;
+  --demo-pad: 1.5rem;
+  --demo-s1: 0.25rem;
+  --demo-s2: 0.5rem;
+  --demo-s3: 0.75rem;
+  --demo-s4: 1rem;
+  --demo-s5: 1.5rem;
+  --demo-s6: 2rem;
+  --demo-radius: 4px;
+  --demo-font: var(--font-sans, system-ui, sans-serif);
+
+  container: demo / inline-size;
+  position: relative;
+  border: 1px solid var(--demo-rule);
+  border-radius: 6px;
+  background: var(--demo-surface);
+  color: var(--demo-ink);
+  font: 0.9375rem/1.5 var(--demo-font);
+  overflow: clip;
+}
+
+/* Without light-dark() the demo keeps the light palette in every theme, as the page does. */
+@supports not (color: light-dark(#000, #fff)) {
+  .demo {
+    --demo-well: #f3f1ec;
+    --demo-alert: #a3271b;
+  }
+}
+
+@media (pointer: coarse) {
+  .demo {
+    --demo-control: 2.75rem;
+  }
+}
+
+.demo [hidden] {
+  display: none !important;
+}
+
+.demo :focus-visible {
+  outline: 2px solid var(--demo-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Text only for screen readers. */
+.demo .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- text ---- */
+
+.demo-message,
+.demo-note {
+  margin: 0;
+  color: var(--demo-ink-secondary);
+}
+
+.demo > .demo-message,
+.demo > noscript > .demo-message {
+  padding: var(--demo-pad);
+}
+
+/* Every note, hint and error: a block of its own under the control it belongs to. */
+.demo-note {
+  max-inline-size: 62ch;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.demo-alert {
+  color: var(--demo-alert);
+}
+
+/* A notice that stands apart: a failed start, a stopped run. */
+.demo-notice {
+  max-inline-size: none;
+  padding: var(--demo-s2) var(--demo-s3);
+  border-inline-start: 2px solid var(--demo-alert);
+  border-radius: 0 var(--demo-radius) var(--demo-radius) 0;
+  background: color-mix(in srgb, var(--demo-alert) 7%, transparent);
+  color: var(--demo-ink);
+}
+
+/* ---- controls ---- */
+
+.demo-button,
+.demo-segment > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--demo-control);
+  padding: 0 0.75rem;
+  color: var(--demo-ink);
+  font: 600 0.875rem/1.15 var(--demo-font);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.demo-button {
+  border: 1px solid var(--demo-rule-strong);
+  border-radius: var(--demo-radius);
+  background: var(--demo-surface);
+  white-space: nowrap;
+}
+
+.demo-button:hover:not(:disabled) {
+  border-color: var(--demo-accent);
+  color: var(--demo-accent);
+}
+
+.demo-button[aria-pressed="true"],
+.demo-button[aria-expanded="true"] {
+  border-color: var(--demo-accent);
+  background: var(--demo-selected);
+  color: var(--demo-accent);
+}
+
+.demo-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* The one action that moves on is filled. */
+.demo-primary {
+  border-color: var(--demo-accent);
+  background: var(--demo-accent);
+  color: var(--demo-on-accent);
+}
+
+.demo-primary:hover:not(:disabled) {
+  border-color: var(--demo-accent);
+  background: color-mix(in srgb, var(--demo-accent) 86%, var(--demo-ink));
+  color: var(--demo-on-accent);
+}
+
+.demo-wide {
+  width: 100%;
+}
+
+.demo-icon {
+  flex: none;
+  width: var(--demo-control);
+  padding: 0;
+}
+
+.demo-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.demo-file {
+  position: relative;
+}
+
+.demo-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.demo-file:focus-within {
+  outline: 2px solid var(--demo-focus);
+  outline-offset: 2px;
+}
+
+/* A text button inside a sentence or a note. */
+.demo-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--demo-accent);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.demo-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Options: one box cut into equal parts, so every row of options ends on the column's edge. Radio buttons stay
+ * focusable under their labels. The rules between the parts and the rounded ends count only the parts shown. */
+.demo-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--demo-rule-strong);
+  border-radius: var(--demo-radius);
+  background: var(--demo-surface);
+}
+
+.demo-segment {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.demo-segment:not([hidden]) ~ .demo-segment {
+  border-inline-start: 1px solid var(--demo-rule-strong);
+}
+
+.demo-segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.demo-segment > span {
+  flex: 1;
+  flex-wrap: wrap;
+  column-gap: 0.4rem;
+  row-gap: 0;
+  min-height: calc(var(--demo-control) - 2px);
+  padding: 0.125rem 0.25rem;
+}
+
+.demo-segment:nth-child(1 of :not([hidden])) > span {
+  border-radius: 3px 0 0 3px;
+}
+
+.demo-segment:nth-last-child(1 of :not([hidden])) > span {
+  border-radius: 0 3px 3px 0;
+}
+
+.demo-segment:hover > span {
+  color: var(--demo-accent);
+}
+
+.demo-segment input:checked + span {
+  position: relative;
+  z-index: 1;
+  background: var(--demo-selected);
+  color: var(--demo-accent);
+  box-shadow: 0 0 0 1px var(--demo-accent);
+}
+
+.demo-segment input:focus-visible + span {
+  z-index: 2;
+  outline: 2px solid var(--demo-focus);
+  outline-offset: 2px;
+}
+
+.demo-segment input:disabled {
+  cursor: default;
+}
+
+.demo-segment input:disabled + span {
+  color: var(--demo-ink);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.demo-size {
+  color: var(--demo-ink-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.demo-segment input:checked + span .demo-size {
+  color: inherit;
+}
+
+/* In the dark theme the size in the chosen segment reads a little fainter than its label; in the light theme it keeps
+ * the accent's full contrast. */
+@supports (color: light-dark(#000, #fff)) {
+  :root[data-theme="dark"] .demo-segment input:checked + span .demo-size {
+    opacity: 0.8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .demo-segment input:checked + span .demo-size {
+      opacity: 0.8;
+    }
+  }
+}
+
+.demo-select,
+.demo-input,
+.demo-paste {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--demo-rule-strong);
+  border-radius: var(--demo-radius);
+  background: var(--demo-surface);
+  color: var(--demo-ink);
+  font: 0.875rem/1.3 var(--demo-font);
+}
+
+.demo-select,
+.demo-input {
+  height: var(--demo-control);
+  padding: 0 0.625rem;
+}
+
+.demo-select {
+  text-overflow: ellipsis;
+}
+
+.demo-paste {
+  display: block;
+  padding: 0.5rem 0.625rem;
+  font: 0.8125rem/1.45 var(--font-mono, ui-monospace, monospace);
+  resize: vertical;
+}
+
+/* A field with its name in front and its unit behind, inside one box. */
+.demo-affix {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--demo-control);
+  border: 1px solid var(--demo-rule-strong);
+  border-radius: var(--demo-radius);
+  background: var(--demo-surface);
+  font-size: 0.875rem;
+}
+
+.demo-affix:focus-within {
+  outline: 2px solid var(--demo-focus);
+  outline-offset: 2px;
+}
+
+.demo-affix > span {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.625rem;
+  color: var(--demo-ink-muted);
+  white-space: nowrap;
+}
+
+.demo-affix > span:first-child {
+  border-inline-end: 1px solid var(--demo-rule);
+  color: var(--demo-ink-secondary);
+  font-weight: 600;
+}
+
+.demo-affix > input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: var(--demo-radius);
+  outline: 0;
+  background: none;
+  color: var(--demo-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-affix > input + span {
+  padding-inline-start: 0;
+}
+
+.demo-affix:has(> input[aria-invalid="true"]),
+.demo-input[aria-invalid="true"],
+.demo-paste[aria-invalid="true"] {
+  border-color: var(--demo-alert);
+}
+
+.demo-range {
+  width: 100%;
+  min-width: 0;
+  height: var(--demo-control);
+  margin: 0;
+  accent-color: var(--demo-accent);
+  cursor: pointer;
+}
+
+.demo-range:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Rows of controls that share a row: equal parts of the column. */
+.demo-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--demo-s2);
+}
+
+/* The ways to bring a picture in: two to a row, the first alone on its row when their number is odd. */
+.demo-ways {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.demo-ways > .demo-way-alone {
+  grid-column: 1 / -1;
+}
+
+/* A field takes the room left by the buttons after it. */
+.demo-row-fill {
+  grid-auto-columns: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- setup and loading: the picture's column and the wider column of choices, which begin and end together ---- */
+
+.demo-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--demo-s6);
+  padding: var(--demo-pad);
+}
+
+/* While the models load, the picture's column stays in place but cannot be used. */
+.demo-held {
+  opacity: 0.55;
+}
+
+.demo-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--demo-s4);
+  min-width: 0;
+}
+
+/* A label above its controls and notes, all on one left edge. */
+.demo-field {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.demo-field > legend,
+.demo-heading {
+  display: block;
+  margin: 0 0 0.375rem;
+  padding: 0;
+  color: var(--demo-ink);
+  font: 600 0.875rem/1.25rem var(--demo-font);
+}
+
+.demo-field:disabled > :not(legend) {
+  opacity: 0.5;
+}
+
+.demo-values {
+  display: grid;
+  gap: 0.375rem;
+}
+
+/* The note on where the values come from, and the one under Run on, stay in the background: muted and a size smaller
+ * (the muted ink keeps 5:1 against the panel in both themes). Each keeps its line while it is empty. */
+.demo-lens-note,
+.demo-run-on-note {
+  color: var(--demo-ink-muted);
+  font-size: 0.75rem;
+}
+
+.demo-lens-note:empty::before,
+.demo-run-on-note:empty::before {
+  content: "\a0";
+}
+
+/* One value sits under the first option, as wide as it. */
+.demo-value-one {
+  width: calc(100% / 3);
+}
+
+/* fx and fy on one line, cx and cy on the next. */
+.demo-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--demo-s2);
+}
+
+/* The picture with its name and size under it. It takes the height its column has left. */
+.demo-figure {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.demo-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--demo-s4);
+  max-inline-size: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-facts > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-facts > :last-child {
+  flex: none;
+}
+
+/* The picture chosen, or where to put one; a file dragged over the demo is dropped here. */
+.demo-well {
+  position: relative;
+  flex: 1 1 11.5rem;
+  display: grid;
+  place-items: center;
+  min-height: 11.5rem;
+  border: 1px dashed var(--demo-rule-strong);
+  border-radius: var(--demo-radius);
+  background: var(--demo-well);
+  overflow: hidden;
+}
+
+.demo-well-prompt {
+  display: grid;
+  gap: var(--demo-s1);
+  padding: var(--demo-s4);
+  text-align: center;
+}
+
+.demo-well-prompt strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.demo-well-prompt .demo-note {
+  margin-inline: auto;
+}
+
+.demo-well-prompt .demo-button {
+  justify-self: center;
+  margin-top: var(--demo-s2);
+}
+
+.demo-well-filled {
+  border-style: solid;
+  border-color: var(--demo-rule);
+}
+
+/* The picture in the well: its preview, or the camera taking a photo above it. */
+.demo-well-view {
+  position: absolute;
+  inset: 0;
+  background: var(--demo-well);
+}
+
+.demo-well-view > video,
+.demo-well-view > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A file dragged over the demo: the well, where it goes, says so. */
+.demo-drop-prompt {
+  display: none;
+}
+
+.demo-dropping .demo-well {
+  border-color: var(--demo-accent);
+  border-style: solid;
+  box-shadow: inset 0 0 0 1px var(--demo-accent);
+}
+
+.demo-dropping .demo-drop-prompt {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  background: color-mix(in srgb, var(--demo-well) 88%, transparent);
+  color: var(--demo-accent);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.demo-mirrored {
+  transform: scaleX(-1);
+}
+
+/* The camera taking a photo: its two rows of controls. */
+.demo-photo {
+  display: grid;
+  gap: var(--demo-s2);
+}
+
+/* Start and what it waits for, at the foot of the right column. */
+.demo-start {
+  display: grid;
+  gap: var(--demo-s2);
+  margin-top: auto;
+  padding-top: var(--demo-s2);
+}
+
+/* ---- loading: one row a download ---- */
+
+.demo-progress {
+  display: grid;
+  gap: var(--demo-s4);
+}
+
+.demo-progress-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem var(--demo-s4);
+  align-items: baseline;
+}
+
+.demo-progress-name {
+  font: 600 0.875rem/1.25rem var(--demo-font);
+}
+
+.demo-progress-state {
+  color: var(--demo-ink-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-progress-row progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 0.375rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--demo-rule);
+  accent-color: var(--demo-accent);
+  overflow: hidden;
+}
+
+.demo-progress-row progress::-webkit-progress-bar {
+  background: var(--demo-rule);
+}
+
+.demo-progress-row progress::-webkit-progress-value {
+  background: var(--demo-accent);
+}
+
+.demo-progress-row progress::-moz-progress-bar {
+  background: var(--demo-accent);
+}
+
+.demo-progress-row .demo-note {
+  grid-column: 1 / -1;
+}
+
+.demo-failed .demo-progress-state {
+  color: var(--demo-alert);
+  font-weight: 600;
+}
+
+/* ---- run ---- */
+
+.demo-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The picture reaches the panel's edges. */
+.demo-stage {
+  display: flex;
+  justify-content: center;
+  background: var(--demo-well);
+}
+
+.demo-picture {
+  position: relative;
+  line-height: 0;
+}
+
+.demo-picture > canvas:first-child {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 100%;
+  max-height: min(62vh, 40rem);
+  width: auto;
+  height: auto;
+}
+
+/* The playing video lies under the canvas that shows processed frames. It stays opaque: browsers let the frames of a
+ * video they consider invisible go unshown. */
+.demo-picture > .demo-feed {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.demo-picture > .flexgaze-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.flexgaze-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.demo-drawing .flexgaze-overlay {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.flexgaze-band {
+  fill: rgb(230 230 230 / 0.15);
+  stroke: rgb(230 230 230);
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The bar under the picture: what plays it, freezes it or draws on it. One row, read from the left. */
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--demo-s2);
+  min-height: var(--demo-control);
+  padding: var(--demo-s3) var(--demo-pad);
+  border-bottom: 1px solid var(--demo-rule);
+}
+
+.demo-bar .demo-range {
+  flex: 1 1 8rem;
+  margin-inline: var(--demo-s1);
+}
+
+.demo-bar .demo-select {
+  flex: 0 1 22rem;
+  width: auto;
+}
+
+.demo-bar .demo-note {
+  margin-inline-start: var(--demo-s2);
+}
+
+.demo-time {
+  flex: none;
+  min-width: 5.5rem;
+  color: var(--demo-ink-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* Under the bar: what the colors mean, across the whole width; then where every head looks beside how the marks are
+ * drawn, ruled off from each other and beginning on one line. The map is 15rem wide, so Heads is about as tall as
+ * View's sliders and the run screen no taller than with the map at 3:2. */
+.demo-console {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  padding: var(--demo-s4) var(--demo-pad) var(--demo-s5);
+}
+
+.demo-block {
+  min-width: 0;
+}
+
+.demo-legend {
+  grid-column: 1 / -1;
+  margin-bottom: var(--demo-s4);
+  padding-bottom: var(--demo-s4);
+  border-bottom: 1px solid var(--demo-rule);
+}
+
+.demo-heads {
+  padding-inline-end: var(--demo-s5);
+}
+
+/* The camera's head limit, under the readings. */
+.demo-heads-cap {
+  margin-top: var(--demo-s3);
+}
+
+.demo-view {
+  padding-inline-start: var(--demo-s5);
+  border-inline-start: 1px solid var(--demo-rule);
+}
+
+/* Each block's first line, 28 px tall in all three. */
+.demo-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--demo-s2);
+  height: 1.75rem;
+  margin-bottom: var(--demo-s2);
+}
+
+.demo-block-head > .demo-heading {
+  margin: 0;
+}
+
+.demo-block-head .demo-icon {
+  width: 1.75rem;
+  min-height: 1.75rem;
+  border-color: transparent;
+  color: var(--demo-ink-muted);
+}
+
+/* The color ramp, drawn with the arrows' own colors, each head's number above it where its gaze lies and the angle
+ * shown where it is pointed at. A badge at either end reaches half its width into the panel's margin. */
+.demo-ramp-lane {
+  position: relative;
+  padding-top: 1.5rem;
+}
+
+.demo-ramp-marks {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.125rem;
+}
+
+.demo-ramp-marks > .demo-badge {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.demo-ramp {
+  position: relative;
+  height: 0.75rem;
+  border-radius: 2px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* A taller area to point at than the band itself. */
+.demo-ramp::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem 0;
+}
+
+.demo-ramp-probe {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  z-index: 1;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--demo-ink);
+  pointer-events: none;
+}
+
+.demo-ramp-probe > span {
+  position: absolute;
+  bottom: calc(100% + 0.125rem);
+  left: 50%;
+  padding: 0 0.3125rem;
+  border-radius: 3px;
+  background: var(--demo-ink);
+  color: var(--demo-surface);
+  font: 600 0.75rem/1.125rem var(--demo-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.demo-ramp-names {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--demo-ink-secondary);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.demo-ramp-names > :nth-child(2) {
+  text-align: center;
+}
+
+.demo-ramp-names > :nth-child(3) {
+  text-align: end;
+}
+
+/* Where every head looks: the map on the left; the table on the right, as tall as the map and no taller (it scrolls
+ * inside). */
+.demo-heads-body {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  column-gap: var(--demo-s4);
+}
+
+/* The map's scales, outside its frame so no label hides a head: pitch on the left, yaw underneath. */
+.demo-map {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-rows: auto 1rem;
+}
+
+.demo-map-y,
+.demo-map-x {
+  position: relative;
+  color: var(--demo-ink-muted);
+  font-size: 0.625rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-map-y > span {
+  position: absolute;
+  right: 0.375rem;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.demo-map-x {
+  grid-column: 2;
+}
+
+.demo-map-x > span {
+  position: absolute;
+  top: 0.3125rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.demo-map-x > span:first-child {
+  transform: none;
+}
+
+.demo-map-x > span:last-child {
+  transform: translateX(-100%);
+}
+
+/* Yaw runs across from -180 to +180 degrees and pitch up from -90 to +90, one degree as long either way, so the frame
+ * is twice as wide as it is tall (its content box: the border lies outside). The lines mark every 45 degrees, the
+ * stronger pair crossing where a head looks at the camera. Each head's number sits at left = (yaw + 180) / 360 and top
+ * = (90 - pitch) / 180 of the box. */
+.demo-map-frame {
+  position: relative;
+  box-sizing: content-box;
+  aspect-ratio: 2 / 1;
+  border: 1px solid var(--demo-rule);
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--demo-rule-strong), var(--demo-rule-strong)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--demo-rule-strong), var(--demo-rule-strong)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(to right, var(--demo-rule) 1px, transparent 1px) 0 0 / 12.5% 100%,
+    linear-gradient(to bottom, var(--demo-rule) 1px, transparent 1px) 0 0 / 100% 25%,
+    var(--demo-well);
+  overflow: hidden;
+}
+
+.demo-map-frame > .demo-badge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+/* The cell is the size container the table's width reads (see .demo-readings-scroll). */
+.demo-readings-cell {
+  position: relative;
+  min-height: 5rem;
+  container-type: inline-size;
+}
+
+.demo-readings-cell > .demo-readings-scroll,
+.demo-readings-cell > .demo-no-heads {
+  position: absolute;
+  inset: 0;
+}
+
+.demo-readings-cell > .demo-no-heads {
+  display: grid;
+  place-items: center;
+  max-inline-size: none;
+}
+
+/* The columns keep their widths whatever the numbers: fixed layout, figures of one width, right aligned, so a sign or
+ * another digit never moves a column. */
+.demo-readings {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-readings th,
+.demo-readings td {
+  height: 1.625rem;
+  padding: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.demo-readings thead th {
+  height: 1.25rem;
+  color: var(--demo-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  vertical-align: top;
+}
+
+.demo-readings th:first-child {
+  text-align: start;
+}
+
+.demo-readings-head {
+  width: 1.75rem;
+}
+
+.demo-readings tbody tr + tr > * {
+  border-top: 1px solid var(--demo-rule);
+}
+
+/* More heads than fit: the list scrolls, its first line stays. A classic scroll bar keeps a lane of its own, whether it
+ * shows or not, with a space before the last column, so that the columns stay put when it comes. An overlay scroll bar
+ * takes no lane, so there the table ends --demo-s4 earlier to keep the same space from the numbers.
+ *
+ * The lane is the cell's width (100cqi) less the table's width (100%) and the scroller's end padding: zero exactly when
+ * the bar overlays, and any lane of a pixel or more takes the extra room away. */
+.demo-readings-scroll {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-inline-end: var(--demo-s3);
+  scrollbar-width: thin;
+  scrollbar-color: var(--demo-rule-strong) transparent;
+}
+
+.demo-readings-scroll > .demo-readings {
+  width: calc(100% - max(0px, var(--demo-s4) - 16 * (100cqi - 100% - var(--demo-s3))));
+}
+
+.demo-readings-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--demo-surface);
+}
+
+.demo-readings-more {
+  mask-image: linear-gradient(#000 calc(100% - 1.75rem), transparent);
+}
+
+.demo-readings-absent td {
+  color: var(--demo-ink-muted);
+}
+
+/* A head's number: on the picture, on the map and in the list. The ring is its arrow's color. */
+.demo-badge {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--demo-badge-ring, rgb(230 230 230));
+  border-radius: 50%;
+  background: #121214;
+  color: #f5f5f5;
+  font: 700 0.625rem/1 var(--demo-font);
+  vertical-align: middle;
+}
+
+/* WebKit sets the number lower in its line than other engines do; there the line is trimmed to its digits, which the
+ * grid then centers in the circle. */
+@supports (-webkit-hyphens: none) and (text-box: trim-both cap alphabetic) {
+  .demo-badge > span {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* How the marks are drawn: every slider on the same three columns (name, track, reading), the last as wide as the
+ * widest reading any slider shown can show, so that no track and no reading moves while a slider is moved. */
+.demo-sliders {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) max-content;
+  column-gap: var(--demo-s3);
+  row-gap: var(--demo-s1);
+}
+
+.demo-slider {
+  grid-column: 1 / -1;
+  display: grid;
+  /* Browsers without subgrid keep a fixed reading column. */
+  grid-template-columns: 6.5rem minmax(0, 1fr) 10.5rem;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-width: 0;
+}
+
+.demo-slider > label {
+  color: var(--demo-ink-secondary);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.demo-slider > output,
+.demo-slider-widest {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.demo-slider > output {
+  color: var(--demo-ink);
+  text-align: end;
+}
+
+/* Every reading its slider can show, one under another, unseen and with no height, under the reading; the slider's
+ * own rows have no gap, so it adds no height. */
+.demo-slider-widest {
+  grid-column: 3;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.demo-slider-widest > span {
+  display: block;
+}
+
+/* The last row: what is running, and the way back. */
+.demo-status {
+  display: flex;
+  align-items: center;
+  gap: var(--demo-s5);
+  min-height: var(--demo-control);
+  padding: var(--demo-s3) var(--demo-pad);
+  border-top: 1px solid var(--demo-rule);
+}
+
+.demo-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--demo-s1) var(--demo-s5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--demo-ink-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-stats > li {
+  white-space: nowrap;
+}
+
+.demo-stats b {
+  color: var(--demo-ink);
+  font-weight: 600;
+}
+
+.demo-status-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-status > .demo-button {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* ---- the last lines, the same on every screen ---- */
+
+.demo-colophon {
+  display: grid;
+  gap: 0.125rem;
+  padding: var(--demo-s3) var(--demo-pad) var(--demo-s4);
+  border-top: 1px solid var(--demo-rule);
+  color: var(--demo-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.demo-colophon p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* Paragraphs that share a line while it has room. */
+.demo-colophon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.25em;
+}
+
+.demo-colophon a {
+  color: inherit;
+}
+
+/* ---- narrow: one column ---- */
+
+@container demo (max-width: 44.99rem) {
+  .demo-setup {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--demo-s5);
+    padding: var(--demo-s4);
+  }
+
+  .demo-well {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  /* Options keep their equal parts; a name too long for its part goes on two lines. */
+  .demo-segment > span {
+    min-height: 2.75rem;
+  }
+
+  /* A download's size goes under its name. */
+  .demo-size {
+    flex-basis: 100%;
+  }
+
+  .demo-value-one {
+    width: calc(50% - var(--demo-s1));
+  }
+
+  .demo-bar-draw {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .demo-bar-draw > .demo-note {
+    grid-column: 1 / -1;
+    margin-inline-start: 0;
+  }
+
+  .demo-picture > canvas:first-child {
+    max-height: 60vh;
+  }
+
+  .demo-bar,
+  .demo-status,
+  .demo-colophon {
+    padding-inline: var(--demo-s4);
+  }
+
+  /* The bars wrap. */
+  .demo-bar {
+    flex-wrap: wrap;
+  }
+
+  .demo-bar .demo-select {
+    flex: 1 1 8rem;
+  }
+
+  /* The video's bar takes two rows: the position bar with the time, then the frame buttons on the left and the two
+   * toggles on the right, "As fast as computed" going on two lines only when the row is too short for it. The position
+   * bar comes first, above the buttons, as in phone players, and takes what the time leaves of the first row, however
+   * wide the time is; a full-width spacer placed after the time, as tall as the gap between the rows, ends that row. */
+  .demo-bar-video {
+    row-gap: 0;
+  }
+
+  .demo-bar-video::after {
+    content: "";
+    order: -1;
+    flex-basis: 100%;
+    height: var(--demo-s2);
+  }
+
+  .demo-bar-video .demo-range {
+    order: -2;
+    flex: 1 1 0;
+    margin-inline: 0;
+  }
+
+  .demo-bar-video .demo-time {
+    order: -1;
+  }
+
+  .demo-bar-video .demo-loop {
+    margin-inline-start: auto;
+  }
+
+  .demo-bar-video .demo-fast {
+    flex: 1 1 min-content;
+    max-width: max-content;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  /* One column: the sliders first, so the picture is still in view while they are moved, then the ramp and the
+   * heads. */
+  .demo-console {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--demo-s2) var(--demo-s4) var(--demo-s4);
+  }
+
+  .demo-block {
+    margin: 0;
+    padding: var(--demo-s3) 0 var(--demo-s4);
+    border-inline-start: 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--demo-rule);
+  }
+
+  .demo-console > .demo-view {
+    order: -1;
+    border-top: 0;
+  }
+
+  /* The map and the table side by side; the table takes its own height and scrolls past five heads, and the map shows
+   * only every other scale label. */
+  .demo-heads-body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--demo-s3);
+    align-items: start;
+  }
+
+  .demo-map {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+  }
+
+  .demo-map-y > span:nth-child(even),
+  .demo-map-x > span:nth-child(even) {
+    display: none;
+  }
+
+  .demo-readings-cell {
+    min-height: 0;
+  }
+
+  .demo-readings-cell > .demo-readings-scroll,
+  .demo-readings-cell > .demo-no-heads {
+    position: static;
+  }
+
+  .demo-readings-cell > .demo-readings-scroll {
+    max-height: 9.5rem;
+  }
+
+  .demo-status {
+    flex-wrap: wrap;
+    gap: var(--demo-s3);
+  }
+
+  .demo-status > .demo-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo * {
+    transition: none !important;
+  }
+}

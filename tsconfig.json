@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "es2024",
+    "lib": ["es2024", "esnext.disposable", "dom", "dom.iterable"],
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "auto",
+    "verbatimModuleSyntax": true,
+    "sourceMap": true,
+    "inlineSources": true,
+    "newLine": "lf",
+    "forceConsistentCasingInFileNames": true,
+    "rootDir": ".",
+    "outDir": "build/site"
+  },
+  "include": ["demo/**/*.ts", "assets/**/*.ts"]
+}

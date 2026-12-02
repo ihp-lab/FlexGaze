@@ -1,12 +1,12 @@
 // Sideways scroll boxes become named, focusable regions only while their content overflows,
 // so keyboard users get a stop exactly where there is something to scroll.
 (function () {
-  var boxes = Array.prototype.slice.call(document.querySelectorAll(".scroll-x[data-scroll-label]"));
+  var boxes: HTMLElement[] = Array.prototype.slice.call(document.querySelectorAll(".scroll-x[data-scroll-label]"));
 
-  function update(box) {
+  function update(box: HTMLElement) {
     if (box.scrollWidth > box.clientWidth + 1) {
       box.setAttribute("role", "region");
-      box.setAttribute("aria-label", box.getAttribute("data-scroll-label"));
+      box.setAttribute("aria-label", box.getAttribute("data-scroll-label") as string);
       box.setAttribute("tabindex", "0");
     } else {
       box.removeAttribute("role");

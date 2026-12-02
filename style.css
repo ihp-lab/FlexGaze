@@ -9,20 +9,20 @@
 :root {
   color-scheme: light dark;
 
-  --color-page:              light-dark(#fbfaf7, #141311);
-  --color-surface:           light-dark(#ffffff, #1c1b18);
-  --color-ink:               light-dark(#1d1c1a, #ece8e0);
-  --color-ink-secondary:     light-dark(#46433e, #c7c1b6);
-  --color-ink-muted:         light-dark(#6f6b64, #9d978c);
-  --color-rule:              light-dark(#e3dfd7, #33302b);
-  --color-rule-strong:       light-dark(#c9c3b8, #4a4640);
-  --color-table-rule:        light-dark(#1d1c1a, #c7c1b6);
-  --color-accent:            light-dark(#b14e1b, #ef9a62);
-  --color-in-domain:         light-dark(#edeae3, #3a372f);
-  --color-focus:             light-dark(#1f6feb, #79b8ff);
-  --color-series-flexgaze:   light-dark(#d55e00, #f08a4b);
-  --color-series-unigaze:    light-dark(#0072b2, #5aaee8);
-  --color-series-gat:        light-dark(#009e73, #3cc39b);
+  --color-page: light-dark(#fbfaf7, #141311);
+  --color-surface: light-dark(#ffffff, #1c1b18);
+  --color-ink: light-dark(#1d1c1a, #ece8e0);
+  --color-ink-secondary: light-dark(#46433e, #c7c1b6);
+  --color-ink-muted: light-dark(#6f6b64, #9d978c);
+  --color-rule: light-dark(#e3dfd7, #33302b);
+  --color-rule-strong: light-dark(#c9c3b8, #4a4640);
+  --color-table-rule: light-dark(#1d1c1a, #c7c1b6);
+  --color-accent: light-dark(#a34819, #ef9a62);
+  --color-in-domain: light-dark(#edeae3, #3a372f);
+  --color-focus: light-dark(#1f6feb, #79b8ff);
+  --color-series-flexgaze: light-dark(#d55e00, #f08a4b);
+  --color-series-unigaze: light-dark(#0072b2, #5aaee8);
+  --color-series-gat: light-dark(#009e73, #3cc39b);
 
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -32,8 +32,12 @@
   --gutter: 16px;
 }
 
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"]  { color-scheme: dark; }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 
 /* Without light-dark() the page keeps the light palette in every theme. */
 @supports not (color: light-dark(#000, #fff)) {
@@ -49,7 +53,7 @@
     --color-rule: #e3dfd7;
     --color-rule-strong: #c9c3b8;
     --color-table-rule: #1d1c1a;
-    --color-accent: #b14e1b;
+    --color-accent: #a34819;
     --color-in-domain: #edeae3;
     --color-focus: #1f6feb;
     --color-series-flexgaze: #d55e00;
@@ -169,7 +173,9 @@ figcaption {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .button:hover {
@@ -273,15 +279,6 @@ figcaption {
   letter-spacing: -0.01em;
 }
 
-.header-subtitle {
-  margin: 0.35rem 0 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.35rem, 3.2vw, 2rem);
-  font-weight: 400;
-  line-height: 1.15;
-  color: var(--color-ink-secondary);
-}
-
 .theme-switch {
   flex: none;
   display: inline-flex;
@@ -315,7 +312,7 @@ figcaption {
   display: inline;
 }
 
-/* Narrow screens: icon only; the state stays in the tooltip and the accessible name. */
+/* Narrow screens: icon only; the state stays in the accessible name. */
 @media (max-width: 520px) {
   .theme-switch {
     padding: 0.45rem;
@@ -324,6 +321,15 @@ figcaption {
   :root .header-title-row .theme-switch .theme-switch-label[data-mode] {
     display: none;
   }
+}
+
+.header-subtitle {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--color-ink-secondary);
 }
 
 .header-byline {
@@ -392,31 +398,31 @@ figcaption {
 .teaser-svg {
   width: 100%;
 
-  --teaser-ground:             var(--color-surface);
-  --teaser-white-on-ground:    var(--teaser-ground);
-  --teaser-flexgaze:           var(--color-series-flexgaze);
-  --teaser-unigaze:            var(--color-series-unigaze);
-  --teaser-gat:                var(--color-series-gat);
-  --teaser-card:               light-dark(#f2f2f4, #2b2a26);
-  --teaser-card-pale:          light-dark(#f7f8f8, #2b2a26);
-  --teaser-card-border:        light-dark(#e7e8ea, #45423d);
-  --teaser-rule-light:         light-dark(#c4c7cb, #5a5752);
-  --teaser-ink:                light-dark(#262a31, #dcd7ce);
-  --teaser-ink-secondary:      light-dark(#7b828c, #a29d94);
-  --teaser-white-on-card:      light-dark(#ffffff, #2b2a26);
-  --teaser-white-on-yaw-tint:  light-dark(#ffffff, #294a40);
-  --teaser-render-ground:      light-dark(#eceef1, #2b2a26);
-  --teaser-flexgaze-tint:      light-dark(#f7e2d1, #4a2e1b);
-  --teaser-l2cs:               light-dark(#cc79a7, #e39dc4);
-  --teaser-frozen-mark:        light-dark(#1f5bc4, #78a6f2);
-  --teaser-gaze-arrow:         light-dark(#e69f00, #f2b632);
-  --teaser-yaw:                light-dark(#2a8c6e, #62cfac);
-  --teaser-yaw-tint:           light-dark(#aad1c5, #294a40);
-  --teaser-pitch:              light-dark(#7b5ea7, #ad96d8);
-  --teaser-pitch-tint:         light-dark(#cabfdc, #3d3352);
-  --teaser-badge-disc:         light-dark(#ffffff, #36342f);
-  --teaser-badge-frozen:       light-dark(#2f73b5, #86b6f2);
-  --teaser-badge-trained:      light-dark(#d55e00, #f39a5a);
+  --teaser-ground: var(--color-surface);
+  --teaser-white-on-ground: var(--teaser-ground);
+  --teaser-flexgaze: var(--color-series-flexgaze);
+  --teaser-unigaze: var(--color-series-unigaze);
+  --teaser-gat: var(--color-series-gat);
+  --teaser-card: light-dark(#f2f2f4, #2b2a26);
+  --teaser-card-pale: light-dark(#f7f8f8, #2b2a26);
+  --teaser-card-border: light-dark(#e7e8ea, #45423d);
+  --teaser-rule-light: light-dark(#c4c7cb, #5a5752);
+  --teaser-ink: light-dark(#262a31, #dcd7ce);
+  --teaser-ink-secondary: light-dark(#7b828c, #a29d94);
+  --teaser-white-on-card: light-dark(#ffffff, #2b2a26);
+  --teaser-white-on-yaw-tint: light-dark(#ffffff, #294a40);
+  --teaser-render-ground: light-dark(#eceef1, #2b2a26);
+  --teaser-flexgaze-tint: light-dark(#f7e2d1, #4a2e1b);
+  --teaser-l2cs: light-dark(#cc79a7, #e39dc4);
+  --teaser-frozen-mark: light-dark(#1f5bc4, #78a6f2);
+  --teaser-gaze-arrow: light-dark(#e69f00, #f2b632);
+  --teaser-yaw: light-dark(#2a8c6e, #62cfac);
+  --teaser-yaw-tint: light-dark(#aad1c5, #294a40);
+  --teaser-pitch: light-dark(#7b5ea7, #ad96d8);
+  --teaser-pitch-tint: light-dark(#cabfdc, #3d3352);
+  --teaser-badge-disc: light-dark(#ffffff, #36342f);
+  --teaser-badge-frozen: light-dark(#2f73b5, #86b6f2);
+  --teaser-badge-trained: light-dark(#d55e00, #f39a5a);
   --teaser-badge-trained-core: light-dark(#f6dcc7, #7a4a26);
 }
 
@@ -455,7 +461,7 @@ figcaption {
 }
 
 .section-subtitle {
-  margin: 1.75rem 0 0.75rem;
+  margin: 0 0 0.75rem;
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.4;
@@ -470,10 +476,6 @@ figcaption {
 }
 
 .section-figure {
-  margin-top: 0.25rem;
-}
-
-.section-subtitle + .section-figure {
   margin-top: 0;
 }
 
@@ -504,54 +506,9 @@ figcaption {
   white-space: nowrap;
 }
 
-.results-table th:first-child,
-.results-table td:first-child {
+.results-table th:first-child {
   text-align: left;
   padding-left: 0.1rem;
-}
-
-.results-params .results-params-value {
-  display: inline-block;
-  min-width: 3.4em;
-  text-align: right;
-}
-
-.results-table td.results-preproc {
-  color: var(--color-ink-secondary);
-}
-
-.results-score .results-score-block {
-  display: inline-block;
-  text-align: left;
-}
-
-.results-score .results-mean {
-  display: inline-block;
-  min-width: 2.9em;
-  text-align: right;
-}
-
-.results-score .results-mean-whole {
-  display: inline-block;
-  min-width: 1.3em;
-  text-align: right;
-}
-
-.results-score .results-mean-fraction {
-  display: inline-block;
-  min-width: 1.6em;
-  text-align: left;
-}
-
-.results-score .results-sd {
-  display: inline-block;
-  min-width: 2.7em;
-  padding-left: 0.12em;
-  position: relative;
-  top: 0.2em;
-  font-size: 0.6875rem;
-  color: var(--color-ink-muted);
-  text-align: left;
 }
 
 .results-table thead th {
@@ -594,9 +551,53 @@ figcaption {
   border-bottom: 1.5px solid var(--color-table-rule);
 }
 
+.results-params .results-params-value {
+  display: inline-block;
+  min-width: 3.4em;
+  text-align: right;
+}
+
+.results-table td.results-preproc {
+  color: var(--color-ink-secondary);
+}
+
 /* Score cells hold their own visually hidden text. */
 .results-table td.results-score {
   position: relative;
+}
+
+.results-score .results-score-block {
+  display: inline-block;
+  text-align: left;
+}
+
+.results-score .results-mean {
+  display: inline-block;
+  min-width: 2.9em;
+  text-align: right;
+}
+
+.results-score .results-mean-whole {
+  display: inline-block;
+  min-width: 1.3em;
+  text-align: right;
+}
+
+.results-score .results-mean-fraction {
+  display: inline-block;
+  min-width: 1.6em;
+  text-align: left;
+}
+
+.results-score .results-sd {
+  display: inline-block;
+  min-width: 2.7em;
+  padding-left: 0.12em;
+  position: relative;
+  top: 0.2em;
+  font-size: 0.6875rem;
+  color: var(--color-ink-muted);
+  text-align: left;
 }
 
 .results-table td.results-in-domain {
@@ -726,12 +727,24 @@ figcaption {
   stroke-linejoin: round;
 }
 
-.sensitivity-line.series-flexgaze   { stroke: var(--color-series-flexgaze); }
-.sensitivity-line.series-unigaze    { stroke: var(--color-series-unigaze); }
-.sensitivity-line.series-gat        { stroke: var(--color-series-gat); }
-.sensitivity-marker.series-flexgaze { fill: var(--color-series-flexgaze); }
-.sensitivity-marker.series-unigaze  { fill: var(--color-series-unigaze); }
-.sensitivity-marker.series-gat      { fill: var(--color-series-gat); }
+.sensitivity-line.series-flexgaze {
+  stroke: var(--color-series-flexgaze);
+}
+.sensitivity-line.series-unigaze {
+  stroke: var(--color-series-unigaze);
+}
+.sensitivity-line.series-gat {
+  stroke: var(--color-series-gat);
+}
+.sensitivity-marker.series-flexgaze {
+  fill: var(--color-series-flexgaze);
+}
+.sensitivity-marker.series-unigaze {
+  fill: var(--color-series-unigaze);
+}
+.sensitivity-marker.series-gat {
+  fill: var(--color-series-gat);
+}
 
 .sensitivity-axis {
   stroke: var(--color-ink-muted);

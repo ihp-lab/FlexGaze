@@ -6,35 +6,44 @@
 // A mean is split at its decimal point into two boxes sized by the widest in the column, bold
 // included, so bold and regular digits cannot move the point.
 (function () {
-  var table = document.querySelector(".results-table");
+  var table = document.querySelector(".results-table") as HTMLTableElement;
 
-  function width(node) {
+  function width(node: Element | null) {
     return node ? node.getBoundingClientRect().width : 0;
   }
 
   function align() {
-    var heads = table.tHead.rows[0].cells;
-    var rows = [];
-    Array.prototype.forEach.call(table.tBodies, function (body) {
-      Array.prototype.forEach.call(body.rows, function (row) {
+    var heads = (table.tHead as HTMLTableSectionElement).rows[0].cells;
+    var rows: HTMLTableRowElement[] = [];
+    Array.prototype.forEach.call(table.tBodies, function (body: HTMLTableSectionElement) {
+      Array.prototype.forEach.call(body.rows, function (row: HTMLTableRowElement) {
         if (row.cells.length === heads.length) rows.push(row);
       });
     });
-    var parts = table.querySelectorAll(".results-score-block, .results-mean, .results-mean-whole, .results-mean-fraction, .results-sd, .results-head, .results-params-value");
-    Array.prototype.forEach.call(parts, function (node) {
+    var parts = table.querySelectorAll(
+      ".results-score-block, .results-mean, .results-mean-whole, .results-mean-fraction, .results-sd, .results-head, .results-params-value",
+    );
+    Array.prototype.forEach.call(parts, function (node: HTMLElement) {
       node.style.width = "";
       node.style.minWidth = "0";
       node.style.paddingLeft = "";
     });
-    var columns = [], L = 0, R = 0, halfMean = 0;
+    var columns: { index: number; M: number; I: number; F: number }[] = [],
+      L = 0,
+      R = 0,
+      halfMean = 0;
     // 3 pt at the paper's 8 pt table type is 0.375 em.
     var fontSize = parseFloat(getComputedStyle(table).fontSize);
     var trim = 0.375 * fontSize;
     // Widths are written in em, so they follow the text if it is resized after loading.
-    function em(px) { return px / fontSize + "em"; }
+    function em(px: number) {
+      return px / fontSize + "em";
+    }
     for (var c = 0; c < heads.length; c++) {
       if (!heads[c].classList.contains("results-score")) continue;
-      var I = 0, F = 0, S = 0;
+      var I = 0,
+        F = 0,
+        S = 0;
       rows.forEach(function (row) {
         var cell = row.cells[c];
         I = Math.max(I, width(cell.querySelector(".results-mean-whole")));
@@ -51,21 +60,26 @@
     L = Math.max(L - trim, halfMean);
     var W = L + R;
     columns.forEach(function (column) {
-      heads[column.index].querySelector(".results-head").style.width = em(W);
+      (heads[column.index].querySelector(".results-head") as HTMLElement).style.width = em(W);
       rows.forEach(function (row) {
         var cell = row.cells[column.index];
-        var block = cell.querySelector(".results-score-block");
+        var block = cell.querySelector(".results-score-block") as HTMLElement;
         block.style.width = em(W);
         block.style.paddingLeft = em(L - column.M / 2);
-        cell.querySelector(".results-mean").style.width = em(column.M);
-        cell.querySelector(".results-mean-whole").style.width = em(column.I);
-        cell.querySelector(".results-mean-fraction").style.width = em(column.F);
+        (cell.querySelector(".results-mean") as HTMLElement).style.width = em(column.M);
+        (cell.querySelector(".results-mean-whole") as HTMLElement).style.width = em(column.I);
+        (cell.querySelector(".results-mean-fraction") as HTMLElement).style.width = em(column.F);
       });
     });
     // Params: numbers right-aligned in one box as wide as the widest, the box centered in the column.
-    var params = table.querySelectorAll(".results-params-value"), P = 0;
-    Array.prototype.forEach.call(params, function (node) { P = Math.max(P, width(node)); });
-    Array.prototype.forEach.call(params, function (node) { node.style.width = em(P); });
+    var params = table.querySelectorAll(".results-params-value"),
+      P = 0;
+    Array.prototype.forEach.call(params, function (node: HTMLElement) {
+      P = Math.max(P, width(node));
+    });
+    Array.prototype.forEach.call(params, function (node: HTMLElement) {
+      node.style.width = em(P);
+    });
   }
 
   align();
