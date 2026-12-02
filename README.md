@@ -1,9 +1,17 @@
+<div align="center">
+
 # FlexGaze: Weakly Supervised Gaze Estimation at Scale
 
+Zongjian Li, Mohammad Soleymani<br>
+USC Institute for Creative Technologies
+
+[![arXiv](https://img.shields.io/badge/arXiv-2611.30012-b31b1b?logo=arxiv)](https://arxiv.org/abs/2611.30012)
 [![Project Page](https://img.shields.io/badge/Project-Page-b14e1b)](https://ihp-lab.github.io/FlexGaze/)
-[![arXiv](https://img.shields.io/badge/arXiv-2611.30012-b31b1b)](https://arxiv.org/abs/2611.30012)
-[![Dataset](https://img.shields.io/badge/Hugging%20Face-Dataset-ffcc4d)](https://huggingface.co/datasets/ZongjianLi/FlexGaze)
-[![Weights](https://img.shields.io/badge/Hugging%20Face-Weights-ffcc4d)](https://huggingface.co/ZongjianLi/FlexGaze)
+[![Dataset](https://img.shields.io/badge/Hugging%20Face-Dataset-ffcc4d?logo=huggingface)](https://huggingface.co/datasets/ZongjianLi/FlexGaze)
+[![Weights](https://img.shields.io/badge/Hugging%20Face-Weights-ffcc4d?logo=huggingface)](https://huggingface.co/ZongjianLi/FlexGaze)
+[![License](https://img.shields.io/badge/License-USC%20Research-blue)](LICENSE)
+
+</div>
 
 <p align="center">
   <a href="https://ihp-lab.github.io/FlexGaze/">
@@ -14,18 +22,25 @@
   </a>
 </p>
 
-## Abstract
+## Overview
 
-Most gaze estimation models are trained on data collected using specialized equipment. The limited diversity of subjects, scenes, and head poses in these datasets hinders generalization to new conditions. We present FlexGaze, a family of 3D gaze estimators pretrained with weak supervision from gaze labels (pseudo-labels) automatically generated from in-the-wild images. We use off-the-shelf models to predict 2D gaze targets and scene depth, then combine these predictions to generate 3D gaze labels for approximately 3.24 million head instances. At inference, FlexGaze predicts gaze from a head crop alone and can handle profile and rear views without requiring face detection or head pose estimation. We use data augmentation during training to improve robustness to variations in crop position and scale. Pretrained using only these generated gaze labels, FlexGaze generalizes to unseen benchmarks. After supervised fine-tuning on public gaze datasets, we evaluate FlexGaze on eight benchmarks under a unified evaluation protocol. Our models match or outperform publicly available gaze estimators with several times as many parameters on most benchmarks. We release our dataset of generated gaze labels, all trained models, and code via github.com/ihp-lab/FlexGaze.
+FlexGaze is a family of 3D gaze estimators trained with weak supervision at scale. They need only a crop of the head, with no face detection, facial landmarks or head pose estimation, and generalize to unseen benchmarks while being several times smaller than comparable public models.
+
+- **Head crop only.** No face detection or head pose estimation is needed, and profile and rear views still get an estimate.
+- **Small and accurate.** Compact models, in two sizes, that match or beat much larger gaze estimators.
+- **Publicly available.** The code, all trained models and the generated gaze labels are free for research and non-commercial use.
+
+Try it in your browser in the [live demo](https://ihp-lab.github.io/FlexGaze/#demo).
 
 ## Repository layout
 
-This repository holds the code. The models and the generated gaze labels are in the [model repository](https://huggingface.co/ZongjianLi/FlexGaze) and the [dataset repository](https://huggingface.co/datasets/ZongjianLi/FlexGaze).
+This repository holds the code. The generated gaze labels and the models are in the [dataset repository](https://huggingface.co/datasets/ZongjianLi/FlexGaze) and the [model repository](https://huggingface.co/ZongjianLi/FlexGaze).
 
-- [`minimal-inference/`](minimal-inference/): the smallest complete code for running FlexGaze. Given an image, it finds the heads and returns a 3D gaze direction and a confidence (von Mises-Fisher concentration) for each of them, using only NumPy, OpenCV and ONNX Runtime.
+- [`minimal-inference/`](minimal-inference/): the smallest complete code for running FlexGaze, with only NumPy, OpenCV and ONNX Runtime.
+- [`packages/`](packages/): the code of the published FlexGaze packages.
 - [`full-codebase/`](full-codebase/): the full FlexGaze framework, covering gaze label generation, training and fine-tuning, the evaluation toolkit, and inference. Coming soon.
 
-The two parts do not depend on each other.
+The three parts do not depend on each other.
 
 ## License
 

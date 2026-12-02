@@ -1,0 +1,96 @@
+{
+  "name": "flexgaze",
+  "version": "1.0.0",
+  "description": "3D gaze estimation running locally in the browser and Node.js.",
+  "keywords": [
+    "gaze",
+    "gaze-estimation",
+    "gaze-tracking",
+    "eye-tracking",
+    "head-detection",
+    "computer-vision",
+    "webgpu",
+    "onnx"
+  ],
+  "homepage": "https://github.com/ihp-lab/FlexGaze",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ihp-lab/FlexGaze.git",
+    "directory": "packages/npm"
+  },
+  "bugs": "https://github.com/ihp-lab/FlexGaze/issues",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Zongjian Li",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./dist/index.node.d.ts",
+        "default": "./dist/index.node.js"
+      },
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./detection": {
+      "types": "./dist/detection/index.d.ts",
+      "default": "./dist/detection/index.js"
+    },
+    "./drawing": {
+      "types": "./dist/drawing/index.d.ts",
+      "default": "./dist/drawing/index.js"
+    },
+    "./tracking": {
+      "types": "./dist/tracking/index.d.ts",
+      "default": "./dist/tracking/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "default": "./dist/browser/index.js"
+    },
+    "./node": {
+      "node": {
+        "types": "./dist/node/index.d.ts",
+        "default": "./dist/node/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepack": "npm run format:check && npm run clean && npm run build && node scripts/check-dist.mjs && node scripts/check-consumer-types.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2",
+    "undici": "8.14.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "onnxruntime-node": "^1.31.1",
+    "onnxruntime-web": "^1.31.1"
+  },
+  "peerDependenciesMeta": {
+    "onnxruntime-node": {
+      "optional": true
+    },
+    "onnxruntime-web": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
